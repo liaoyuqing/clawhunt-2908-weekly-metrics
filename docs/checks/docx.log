@@ -1,0 +1,4 @@
+docx build log
+
+weekly-report-template.md -> weekly-report-template.docx paragraphs=19 tables=6 table_rows=48 bytes=40515
+sample-weekly-report.md -> sample-weekly-report.docx paragraphs=16 tables=5 table_rows=40 bytes=41421

@@ -1,0 +1,16 @@
+一键复跑日志
+
+步骤共 7 个，任一步返回非零即中止。
+
+| 序号 | 步骤 | 命令 | 退出码 | 用时秒 | 输出摘要 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 生成演示库 | python scripts/build_demo_db.py | 0 | 0.5 | total rows: 18545 |
+| 2 | 渲染口径文档 | python scripts/render_docs.py | 0 | 0.1 | metrics=20 |
+| 3 | 执行取数 | python scripts/run_metrics.py | 0 | 0.3 | exclusion_proof_ok=True |
+| 4 | 渲染示例周报 | python scripts/render_sample.py | 0 | 0.1 | sample chars=3693 lines=82 |
+| 5 | 生成 Word 版 | python scripts/build_docx.py | 0 | 0.7 | sample-weekly-report.md -> sample-weekly-report.docx paragraphs=16 tables=5 table_rows=40 bytes=41421 |
+| 6 | 自检断言 | python scripts/verify_report.py | 0 | 0.4 | AC 失败 0 项，卫生失败 0 项 |
+| 7 | 负向对照 | python scripts/negative_control.py | 0 | 2.5 | 结论：4 个用例中 4 个被自检脚本抓到，漏报 0 个。 |
+
+总用时 4.7 秒，失败步骤 0 个。
+结论：全部步骤通过

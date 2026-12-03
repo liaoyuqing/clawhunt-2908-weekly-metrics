@@ -1,0 +1,108 @@
+verify log
+
+扫描文件 24 个（跳过 build、.git 与二进制）
+
+[AC1]
+PASS AC1-1 指标数量
+  方法：解析 docs/metrics-definition.md 的 ### M 小节并计数
+  预期：不少于 12 个指标
+  实测：实测 20 个（M01 至 M20）
+  证据：docs/metrics-definition.md
+PASS AC1-2 五要素齐全
+  方法：逐个指标检查定义、计算公式、数据来源、统计时间窗、排除规则五个标签
+  预期：20 个指标五要素齐全，缺项 0
+  实测：缺项 0 处
+  证据：docs/metrics-definition.md
+PASS AC1-3 取数 SQL 与面板说明
+  方法：统计 docs/metrics-sql.md 中 sql 代码块数量并与指标编号对齐
+  预期：每个指标都有一段 SQL 或面板说明
+  实测：20 个指标有 SQL 代码块，共 24 段；面板说明出现 22 处
+  证据：docs/metrics-sql.md
+PASS AC1-4 SQL 在演示库上真实执行
+  方法：统计 docs/checks/metrics-run.log 执行结果表中判定为 OK 的行数
+  预期：20 条 SQL 全部执行成功
+  实测：OK 20 条，结果文件指标 20 项
+  证据：docs/checks/metrics-run.log
+PASS AC1-5 取数语句覆盖排除条件
+  方法：逐段检查 SQL 是否含 is_test 或 deleted_at 条件
+  预期：除探活与接口采样（无账号维度）外，每条 SQL 都带排除条件
+  实测：缺排除条件的指标 0 个：无
+  证据：docs/metrics-sql.md
+[AC2]
+PASS AC2-1 统一排除规则章节
+  方法：检查口径说明表第 4 节是否分列测试账号与软删除两条规则
+  预期：第 4.1 节写明测试账号、第 4.2 节写明软删除记录
+  实测：4.1 测试账号 命中，4.2 软删除 命中
+  证据：docs/metrics-definition.md
+PASS AC2-2 排除条件落到取数语句
+  方法：统计取数文档中 is_test 与 deleted_at 的出现次数
+  预期：两个条件在取数文档中均有大量落点
+  实测：is_test 出现 30 次，deleted_at 出现 30 次
+  证据：docs/metrics-sql.md
+PASS AC2-3 排除规则生效证明
+  方法：读取 docs/checks/exclusion-proof.log 中排除前与排除后的数值差
+  预期：抽样指标差值均大于 0，证明排除规则确实改变结果
+  实测：抽样 5 项，差值 M01 2、M02 3、M06 2、M09 15、M14 2
+  证据：docs/checks/exclusion-proof.log
+[AC3]
+PASS AC3-1 示例数据虚构声明
+  方法：检查示例周报开头是否有虚构数据声明
+  预期：声明全部数据虚构且不对应真实主体
+  实测：声明命中
+  证据：docs/sample-weekly-report.md
+PASS AC3-2 指标表三列齐全
+  方法：逐行解析示例周报指标表，检查本周、上周、环比三列是否都有值
+  预期：12 行以上且每行三列都有值
+  实测：20 行，三列齐全 20 行
+  证据：docs/sample-weekly-report.md
+PASS AC3-3 环比可复算
+  方法：用本周与上周数值按口径规则重算环比，与示例表格逐行比对
+  预期：20 行环比全部可由前两列复算
+  实测：不一致 0 行
+  证据：docs/sample-weekly-report.md
+PASS AC3-4 示例数字与取数结果一致
+  方法：把示例表格的本周与上周数值与 build/metrics_results.json 逐项比对
+  预期：全部数值来自取数结果，不允许手填
+  实测：不一致 0 项
+  证据：build/metrics_results.json
+PASS AC3-5 无真实主体信息
+  方法：扫描示例周报中的企业名称特征、邮箱、手机号与外部链接
+  预期：命中 0 项，且主体使用编号前缀
+  实测：命中 0 项；编号出现 8 次
+  证据：docs/sample-weekly-report.md
+[AC4]
+PASS AC4-1 模板含需客户决策事项
+  方法：在模板中查找该栏目名称
+  预期：命中该栏目
+  实测：命中
+  证据：docs/weekly-report-template.md
+PASS AC4-2 决策表字段完整
+  方法：解析该栏目下的表格表头与数据行
+  预期：表头含决策事项、背景、建议选项、需回复时间、不决策的影响，且至少 3 行
+  实测：表头 6 列，数据行 3 行
+  证据：docs/weekly-report-template.md
+PASS AC4-3 本周结论三句话
+  方法：统计该栏目下的编号段落数量与句末标点
+  预期：恰好 3 句且每句以句号结束
+  实测：实测 3 句
+  证据：docs/weekly-report-template.md
+PASS AC4-4 其余必备栏目
+  方法：检查指标表、Top 5 问题与进展、下周计划三个栏目
+  预期：三个栏目都存在
+  实测：缺失 0 个
+  证据：docs/weekly-report-template.md
+PASS AC4-5 Word 版与 Markdown 同构
+  方法：用 python-docx 打开两份 docx，统计段落、表格并查找决策栏目
+  预期：两份 docx 都能打开，表格不少于 5 个且含决策栏目
+  实测：weekly-report-template.docx 段落 25 个、表格 6 个、含决策栏目 是；sample-weekly-report.docx 段落 21 个、表格 5 个、含决策栏目 是
+  证据：docs/weekly-report-template.docx、docs/sample-weekly-report.docx
+
+[卫生扫描]
+PASS H1 密钥与凭据：命中 0 个
+PASS H2 提交哈希：命中 0 个
+PASS H3 地址与主机名：命中 0 个
+PASS H4 本机路径与项目名：命中 0 个
+PASS H5 未完成标记：命中 0 个
+
+结论：AC 检查 18 项，通过 18 项，失败 0 项；卫生扫描 5 项，失败 0 项
+总判定：通过
