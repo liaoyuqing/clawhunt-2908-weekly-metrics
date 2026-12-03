@@ -44,10 +44,6 @@ NAIVE = [
 ]
 
 
-def bind(sql, ws, we):
-    return sql.replace(":ws", "'" + ws + "'").replace(":we", "'" + we + "'")
-
-
 def decimals(m):
     if m["kind"] == "count":
         return 0
@@ -59,11 +55,11 @@ def decimals(m):
 
 
 def run_one(cur, m, win):
-    row = cur.execute(bind(m["sql"], win[0], win[1])).fetchone()
+    row = cur.execute(m["sql"], {"ws": win[0], "we": win[1]}).fetchone()
     value = 0 if row is None or row[0] is None else row[0]
     breakdown = {}
     if m.get("breakdown_sql"):
-        rows = cur.execute(bind(m["breakdown_sql"], win[0], win[1])).fetchall()
+        rows = cur.execute(m["breakdown_sql"], {"ws": win[0], "we": win[1]}).fetchall()
         for label, v in rows:
             breakdown[label] = v
     return value, breakdown
@@ -135,7 +131,7 @@ def main():
     for mid, name, sql in NAIVE:
         m = catalog.by_id(mid)
         excluded_value, _ = run_one(cur, m, CUR)
-        naive_row = cur.execute(bind(sql, CUR[0], CUR[1])).fetchone()
+        naive_row = cur.execute(sql, {"ws": CUR[0], "we": CUR[1]}).fetchone()
         naive_value = 0 if naive_row is None or naive_row[0] is None else naive_row[0]
         diff = naive_value - excluded_value
         if diff <= 0:

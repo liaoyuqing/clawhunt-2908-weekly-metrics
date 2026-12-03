@@ -126,7 +126,7 @@ def sql_doc():
     out.append("## 0. 运行前提")
     out.append("")
     out.append("- 表名省略 schema 前缀：业务表在生产库的 app schema 下，监控结果表在 ops schema 下；演示库为单文件 SQLite，表名一致。")
-    out.append("- " + BT + ":ws" + BT + " 与 " + BT + ":we" + BT + " 是统计窗口边界，闭区间，取值形如 2026-11-23 00:00:00 与 2026-11-29 23:59:59，时区 Asia/Shanghai。")
+    out.append("- " + BT + ":ws" + BT + " 与 " + BT + ":we" + BT + " 是统计窗口边界的命名参数，以参数字典绑定（如 sqlite3 的 execute(sql, {\"ws\": ..., \"we\": ...})），不做字符串拼接；闭区间，取值形如 2026-11-23 00:00:00 与 2026-11-29 23:59:59，时区 Asia/Shanghai。")
     out.append("- 取数账号只读，仅授予 app 与 ops 两个 schema 的 SELECT 权限；周报取数不得在生产主库上执行聚合，统一走只读副本。")
     out.append("- 一键复跑：python scripts/run_metrics.py，输出 docs/checks/metrics-run.log。")
     out.append("")

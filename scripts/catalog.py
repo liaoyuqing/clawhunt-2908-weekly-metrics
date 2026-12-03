@@ -7,7 +7,7 @@
 
 约定：
 - 表名省略 schema 前缀；生产库中业务表位于 app schema，监控结果表位于 ops schema。
-- SQL 中的 :ws / :we 为统计窗口边界（闭区间），由取数脚本以字面量替换。
+- SQL 中的 :ws / :we 为统计窗口边界的命名参数（闭区间），由取数脚本以参数字典绑定，不做字符串拼接。
 """
 
 TIMEZONE = "Asia/Shanghai（UTC+8）"
