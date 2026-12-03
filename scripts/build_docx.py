@@ -105,7 +105,20 @@ def add_table(doc, rows):
                 for run in p.runs:
                     run.bold = True
     doc.add_paragraph()
-    return len(cells) - 1
+    return len(cells)
+
+
+def count_saved(dst):
+    """保存后用 python-docx 重新打开，按文件实际内容统计。
+
+    paragraphs 取 doc.paragraphs 的顶层段落数（含表格后的空段落），
+    tables 取 doc.tables 的表格数，table_rows 取全部表格的行数之和（含表头行）。
+    """
+    saved = Document(dst)
+    n_para = len(saved.paragraphs)
+    n_table = len(saved.tables)
+    n_rows = sum(len(t.rows) for t in saved.tables)
+    return n_para, n_table, n_rows
 
 
 def convert(src, dst):
@@ -198,7 +211,8 @@ def convert(src, dst):
     cp.author = "交付团队"
     cp.subject = "会员空间平台试运行周报"
     doc.save(dst)
-    return n_para, n_table, n_rows
+    s_para, s_table, s_rows = count_saved(dst)
+    return n_para, n_table, n_rows, s_para, s_table, s_rows
 
 
 def main():
@@ -207,14 +221,20 @@ def main():
         ("weekly-report-template.md", "weekly-report-template.docx"),
         ("sample-weekly-report.md", "sample-weekly-report.docx"),
     ]
-    log = ["docx build log", ""]
+    log = [
+        "docx build log",
+        "统计口径：saved_paragraphs / saved_tables / saved_table_rows 均在 doc.save 之后用 python-docx 重新打开文件统计；",
+        "saved_paragraphs 为 doc.paragraphs 的顶层段落数（含表格之后的空段落），saved_table_rows 为 doc.tables 全部行数之和且含表头行。",
+        "converted_paragraphs / converted_tables 为本次脚本新增的顶层段落数与表格数，仅用于对账，不作为交付口径。",
+        "",
+    ]
     for src_name, dst_name in jobs:
         src = os.path.join(DOCS, src_name)
         dst = os.path.join(DOCS, dst_name)
-        n_para, n_table, n_rows = convert(src, dst)
+        n_para, n_table, n_rows, s_para, s_table, s_rows = convert(src, dst)
         size = os.path.getsize(dst)
-        log.append("%s -> %s paragraphs=%d tables=%d table_rows=%d bytes=%d" % (
-            src_name, dst_name, n_para, n_table, n_rows, size))
+        log.append("%s -> %s saved_paragraphs=%d saved_tables=%d saved_table_rows=%d bytes=%d converted_paragraphs=%d converted_tables=%d" % (
+            src_name, dst_name, s_para, s_table, s_rows, size, n_para, n_table))
     with open(os.path.join(CHECKS, "docx.log"), "w", encoding="utf-8", newline=chr(10)) as f:
         f.write(chr(10).join(log) + chr(10))
     print(chr(10).join(log))

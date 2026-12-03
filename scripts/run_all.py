@@ -9,6 +9,8 @@ import subprocess
 import sys
 import time
 
+CHILD_ENV = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CHECKS = os.path.join(ROOT, "docs", "checks")
@@ -29,6 +31,11 @@ def sanitize(text):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
     os.makedirs(CHECKS, exist_ok=True)
     lines = ["一键复跑日志", ""]
     lines.append("步骤共 %d 个，任一步返回非零即中止。" % len(STEPS))
@@ -39,7 +46,7 @@ def main():
     bad = 0
     for i, (title, script) in enumerate(STEPS, 1):
         t0 = time.time()
-        proc = subprocess.run([sys.executable, script], cwd=ROOT,
+        proc = subprocess.run([sys.executable, script], cwd=ROOT, env=CHILD_ENV,
                               capture_output=True, text=True, encoding="utf-8", errors="replace")
         cost = time.time() - t0
         total += cost

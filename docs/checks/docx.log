@@ -1,4 +1,7 @@
 docx build log
+统计口径：saved_paragraphs / saved_tables / saved_table_rows 均在 doc.save 之后用 python-docx 重新打开文件统计；
+saved_paragraphs 为 doc.paragraphs 的顶层段落数（含表格之后的空段落），saved_table_rows 为 doc.tables 全部行数之和且含表头行。
+converted_paragraphs / converted_tables 为本次脚本新增的顶层段落数与表格数，仅用于对账，不作为交付口径。
 
-weekly-report-template.md -> weekly-report-template.docx paragraphs=19 tables=6 table_rows=48 bytes=40515
-sample-weekly-report.md -> sample-weekly-report.docx paragraphs=16 tables=5 table_rows=40 bytes=41421
+weekly-report-template.md -> weekly-report-template.docx saved_paragraphs=25 saved_tables=6 saved_table_rows=54 bytes=40515 converted_paragraphs=19 converted_tables=6
+sample-weekly-report.md -> sample-weekly-report.docx saved_paragraphs=21 saved_tables=5 saved_table_rows=45 bytes=41421 converted_paragraphs=16 converted_tables=5
