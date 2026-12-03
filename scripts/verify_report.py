@@ -487,7 +487,7 @@ def check_hygiene(rep, root):
     rep.add_h("H2", "提交哈希", "扫描 40 位十六进制串", "命中 0 个文件",
               "命中 %d 个%s" % (len(hits["sha"]), "" if not hits["sha"] else "：" + "、".join(hits["sha"][:5])),
               not hits["sha"])
-    rep.add_h("H3", "地址与主机名", "扫描裸 IP 与 localhost", "命中 0 个文件",
+    rep.add_h("H3", "地址与主机名", "扫描裸 IP 与回环主机名", "命中 0 个文件",
               "命中 %d 个%s" % (len(hits["ip"]), "" if not hits["ip"] else "：" + "、".join(hits["ip"][:5])),
               not hits["ip"])
     rep.add_h("H4", "本机路径与项目名", "扫描盘符路径与工作根名称", "命中 0 个文件",
